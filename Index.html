@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Registro fotográfico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --void:#0A100E;
+  --surface:#141E1A;
+  --surface-2:#1D2A25;
+  --drape:#5E9B87;
+  --drape-dim:#3A6155;
+  --lock:#7FD4A8;
+  --warn:#E0A458;
+  --stop:#D9694E;
+  --ink:#E9EFEC;
+  --ink-mid:#93A49C;
+  --ink-low:#5C6B65;
+  --hair:rgba(147,164,156,.18);
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --pad:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--void);color:var(--ink);font-family:var(--sans);
+  overscroll-behavior:none;-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+.eyebrow{
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--drape);
+}
+.readout{font-family:var(--mono);font-size:12px;color:var(--ink-mid);letter-spacing:.04em}
+h1{font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:10px 0 14px}
+h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+p{font-size:15px;line-height:1.55;color:var(--ink-mid);margin:0 0 14px}
+
+.screen{
+  position:fixed;inset:0;display:none;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 26px) var(--pad) calc(env(safe-area-inset-bottom) + 20px);
+  overflow-y:auto;
+}
+.screen.on{display:flex}
+.grow{flex:1}
+
+.btn{
+  display:block;width:100%;padding:16px;border-radius:12px;
+  background:var(--drape);color:#08120F;font-weight:600;font-size:16px;
+  text-align:center;transition:transform .12s,opacity .12s;
+}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{background:var(--surface-2);color:var(--ink-low);pointer-events:none}
+.btn.ghost{background:none;border:1px solid var(--hair);color:var(--ink-mid);font-weight:500}
+
+.field{
+  width:100%;padding:14px;border-radius:10px;background:var(--surface);
+  border:1px solid var(--hair);color:var(--ink);font:inherit;font-size:16px;margin-bottom:12px;
+}
+.field:focus{outline:2px solid var(--drape-dim);outline-offset:1px}
+.terms{
+  background:var(--surface);border:1px solid var(--hair);border-radius:12px;
+  padding:16px;max-height:34vh;overflow-y:auto;margin-bottom:16px;
+}
+.terms p{font-size:13.5px;color:var(--ink-mid);margin-bottom:10px}
+.terms p:last-child{margin-bottom:0}
+.check{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px;cursor:pointer}
+.check input{
+  appearance:none;width:22px;height:22px;flex:none;margin-top:1px;border-radius:6px;
+  border:1.5px solid var(--drape-dim);background:var(--surface);
+}
+.check input:checked{background:var(--drape);border-color:var(--drape)}
+.check input:checked::after{content:"";display:block;width:6px;height:11px;margin:2px auto;border:solid #08120F;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.check span{font-size:14px;line-height:1.45;color:var(--ink)}
+
+.plan{border-top:1px solid var(--hair);margin:6px 0 20px}
+.plan-row{display:flex;gap:14px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--hair)}
+.plan-row .n{font-family:var(--mono);font-size:12px;color:var(--drape);width:20px}
+.plan-row .t{font-size:15px}
+.plan-row .h{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-low)}
+
+#capture{padding:0;overflow:hidden}
+#stage{position:absolute;inset:0;background:#000}
+#preview{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scaleX(-1);
+}
+#guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.top{
+  position:absolute;top:0;left:0;right:0;
+  padding:calc(env(safe-area-inset-top) + 14px) 18px 34px;
+  background:linear-gradient(#000C,#0000);
+}
+.pose-name{font-size:17px;font-weight:600;margin-top:3px}
+.pose-hint{font-size:13.5px;color:#C7D3CE;margin-top:3px;max-width:80%}
+
+#status{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 168px);
+  display:flex;align-items:center;gap:9px;
+  padding:9px 15px;border-radius:99px;white-space:nowrap;
+  background:rgba(10,16,14,.82);backdrop-filter:blur(8px);
+  border:1px solid var(--hair);
+  font-family:var(--mono);font-size:12px;letter-spacing:.03em;
+  transition:opacity .2s;
+}
+#status .dot{width:7px;height:7px;border-radius:99px;background:var(--warn);flex:none}
+#status.ok{border-color:rgba(127,212,168,.4);color:var(--lock)}
+#status.ok .dot{background:var(--lock)}
+
+.base{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:30px 18px calc(env(safe-area-inset-bottom) + 18px);
+  background:linear-gradient(#0000,#000E 38%);
+}
+#strip{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.frame{
+  width:46px;height:60px;border-radius:7px;overflow:hidden;position:relative;
+  background:var(--surface);border:1px solid var(--hair);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,transform .2s;
+}
+.frame.active{border-color:var(--drape);transform:translateY(-4px)}
+.frame.done{border-color:var(--drape-dim)}
+.frame svg{width:76%;height:76%;opacity:.4}
+.frame.done svg{display:none}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .idx{
+  position:absolute;bottom:2px;right:4px;font-family:var(--mono);
+  font-size:9px;color:var(--ink-low);
+}
+.shutter-row{display:flex;align-items:center;justify-content:center;gap:26px}
+#shutter{
+  width:74px;height:74px;border-radius:99px;border:3px solid #fff;
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+#shutter i{display:block;width:58px;height:58px;border-radius:99px;background:#fff;transition:transform .12s,background .2s}
+#shutter:active i{transform:scale(.86)}
+#shutter.armed i{background:var(--lock)}
+#shutter[disabled]{opacity:.4;pointer-events:none}
+.side-btn{
+  width:52px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  color:#C7D3CE;text-align:center;text-transform:uppercase;
+}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.fire{animation:fl .34s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.card .meta{padding:9px 10px}
+.card .meta b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.card .meta span{font-family:var(--mono);font-size:10.5px;color:var(--ink-low)}
+.card .redo{
+  width:100%;padding:9px;border-top:1px solid var(--hair);
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-mid);
+}
+.note{
+  border-left:2px solid var(--drape-dim);padding-left:13px;
+  font-size:13px;line-height:1.5;color:var(--ink-mid);margin-bottom:20px;
+}
+#log{font-family:var(--mono);font-size:11px;color:var(--ink-low);line-height:1.7;margin-top:14px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="s-consent">
+  <span class="eyebrow">Acompanhamento pós-operatório</span>
+  <h1>Registro fotográfico guiado</h1>
+  <p>São 4 fotos, cerca de 3 minutos. O cirurgião orienta o enquadramento e as imagens vão direto para o prontuário.</p>
+
+  <input class="field" id="pname" type="text" placeholder="Seu nome completo" autocomplete="name">
+
+  <div class="terms">
+    <p><b>Termo de consentimento para uso de imagem</b></p>
+    <p>Autorizo o registro fotográfico do meu pós-operatório para fins de acompanhamento clínico e documentação em prontuário, conforme exigido pela resolução do Conselho Federal de Medicina.</p>
+    <p>As imagens são armazenadas de forma criptografada e o acesso é restrito à equipe assistente. Posso revogar esta autorização a qualquer momento, solicitando a exclusão das imagens.</p>
+    <p>O uso das imagens para divulgação em qualquer meio depende de autorização adicional, separada e específica, que não está sendo solicitada aqui.</p>
+  </div>
+
+  <label class="check"><input type="checkbox" id="agree"><span>Li e autorizo o registro fotográfico para fins clínicos.</span></label>
+
+  <div class="grow"></div>
+  <button class="btn" id="go-setup" disabled>Continuar</button>
+</section>
+
+<section class="screen" id="s-setup">
+  <span class="eyebrow">Antes de começar</span>
+  <h1>Três coisas que mudam o resultado</h1>
+  <p><b style="color:var(--ink)">Luz de frente.</b> Fique de frente para uma janela ou lâmpada. Nunca de costas para a luz.<br><br>
+     <b style="color:var(--ink)">Fundo liso.</b> Uma parede sem quadros, porta ou armário.<br><br>
+     <b style="color:var(--ink)">Cabelo preso</b> e sem óculos, brinco ou maquiagem pesada.</p>
+
+  <span class="eyebrow" style="margin-top:6px">Sequência</span>
+  <div class="plan" id="plan"></div>
+
+  <div class="grow"></div>
+  <button class="btn" id="go-camera">Abrir a câmera</button>
+  <p class="readout" style="text-align:center;margin:14px 0 0" id="cam-err"></p>
+</section>
+
+<section class="screen" id="s-capture">
+  <div id="stage">
+    <video id="preview" playsinline autoplay muted></video>
+    <svg id="guide" viewBox="0 0 100 178" preserveAspectRatio="xMidYMid slice"></svg>
+    <div id="flash"></div>
+
+    <div class="top">
+      <span class="eyebrow" id="pose-step">Foto 1 de 4</span>
+      <div class="pose-name" id="pose-name"></div>
+      <div class="pose-hint" id="pose-hint"></div>
+    </div>
+
+    <div id="status"><i class="dot"></i><span id="status-txt">Iniciando</span></div>
+
+    <div class="base">
+      <div id="strip"></div>
+      <div class="shutter-row">
+        <button class="side-btn" id="btn-flip">Virar</button>
+        <button id="shutter" aria-label="Tirar foto"><i></i></button>
+        <button class="side-btn" id="btn-skip">Pular</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-review">
+  <span class="eyebrow">Conferência</span>
+  <h1>Suas fotos</h1>
+  <div class="grid" id="grid"></div>
+  <div class="note">As imagens são enviadas no tamanho original do sensor, sem compressão de tela. Refaça qualquer uma que tenha ficado tremida ou fora do contorno.</div>
+  <button class="btn" id="btn-send">Enviar para a clínica</button>
+  <button class="btn ghost" id="btn-save" style="margin-top:10px">Salvar no celular</button>
+  <div id="log"></div>
+</section>
+
+<script>
+/* ================================================================
+   CONFIGURAÇÃO — editar só este bloco
+   ================================================================ */
+const CONFIG = {
+  uploadUrl: "",
+  sessionId: new URLSearchParams(location.search).get("s") || "sem-sessao",
+  jpegQuality: 0.95,
+  maxTiltDeg: 6,
+  minLuma: 55,
+  backlightRatio: 1.7
+};
+
+const POSES = [
+  { id:"frontal",   nome:"Frontal",
+    dica:"Olhe direto para a câmera. Ombros retos, expressão neutra.",     guia:"frontal" },
+  { id:"obl-dir",   nome:"Oblíqua 45° — lado direito",
+    dica:"Vire o rosto 45° para a sua direita. Olhe para o lado, não para a câmera.", guia:"obliqua-d" },
+  { id:"obl-esq",   nome:"Oblíqua 45° — lado esquerdo",
+    dica:"Agora 45° para a sua esquerda, no mesmo ângulo.",                guia:"obliqua-e" },
+  { id:"vertice",   nome:"Vértice — visto de cima",
+    dica:"Levante o celular acima da cabeça e incline o rosto para baixo.", guia:"vertice" }
+];
+
+const SIL = {
+  frontal:`
+    <path d="M50 26c-13 0-21 11-21 25 0 16 9 30 21 30s21-14 21-30c0-14-8-25-21-25z"/>
+    <path d="M40 78v12c0 5-4 8-11 11l-16 6c-8 3-13 10-13 19v52"/>
+    <path d="M60 78v12c0 5 4 8 11 11l16 6c8 3 13 10 13 19v52"/>
+    <line x1="50" y1="14" x2="50" y2="24" stroke-dasharray="2 3"/>`,
+  "obliqua-d":`
+    <path d="M56 26c-13 0-22 11-22 25 0 9 3 18 8 24 3 4 3 6 1 8l-4 4c-2 2-1 4 2 5l5 2c4 1 6 4 6 8v5"/>
+    <path d="M56 26c11 0 18 11 18 25 0 16-8 30-22 30"/>
+    <path d="M46 96c-2 5-7 8-14 10l-14 5C10 114 5 121 5 130v48"/>
+    <path d="M64 84v10c0 5 4 8 11 11l14 5c8 3 13 10 13 19v48"/>`,
+  "obliqua-e":`
+    <path d="M44 26c13 0 22 11 22 25 0 9-3 18-8 24-3 4-3 6-1 8l4 4c2 2 1 4-2 5l-5 2c-4 1-6 4-6 8v5"/>
+    <path d="M44 26c-11 0-18 11-18 25 0 16 8 30 22 30"/>
+    <path d="M54 96c2 5 7 8 14 10l14 5c8 3 13 10 13 19v48"/>
+    <path d="M36 84v10c0 5-4 8-11 11l-14 5c-8 3-13 10-13 19v48"/>`,
+  vertice:`
+    <ellipse cx="50" cy="72" rx="30" ry="34"/>
+    <path d="M42 104c2 6 5 10 8 10s6-4 8-10"/>
+    <path d="M20 122c-9 5-15 14-15 25v31"/>
+    <path d="M80 122c9 5 15 14 15 25v31"/>
+    <line x1="50" y1="38" x2="50" y2="106" stroke-dasharray="2 4" opacity=".5"/>`
+};
+
+const S = {
+  consent:null, nome:"", stream:null, track:null, imageCapture:null,
+  facing:"user", idx:0, shots:{}, tilt:null, luma:null, backlit:false, ready:false
+};
+const $ = s => document.querySelector(s);
+const el = {
+  guide:$("#guide"), video:$("#preview"), status:$("#status"), statusTxt:$("#status-txt"),
+  shutter:$("#shutter"), strip:$("#strip"), poseName:$("#pose-name"),
+  poseHint:$("#pose-hint"), poseStep:$("#pose-step"), log:$("#log")
+};
+const show = id => document.querySelectorAll(".screen")
+  .forEach(s => s.classList.toggle("on", s.id === id));
+
+const gate = () => $("#go-setup").disabled = !($("#agree").checked && $("#pname").value.trim().length > 2);
+$("#agree").addEventListener("change", gate);
+$("#pname").addEventListener("input", gate);
+$("#go-setup").addEventListener("click", () => {
+  S.nome = $("#pname").value.trim();
+  S.consent = new Date().toISOString();
+  buildPlan();
+  show("s-setup");
+});
+
+function buildPlan(){
+  $("#plan").innerHTML = POSES.map((p,i) => `
+    <div class="plan-row">
+      <span class="n">${String(i+1).padStart(2,"0")}</span>
+      <span class="t">${p.nome}</span>
+      <span class="h">${p.id}</span>
+    </div>`).join("");
+}
+
+$("#go-camera").addEventListener("click", async () => {
+  $("#cam-err").textContent = "Pedindo acesso à câmera…";
+  await askTilt();
+  try {
+    await openCamera();
+    buildStrip();
+    loadPose(0);
+    show("s-capture");
+    monitor();
+  } catch (e) {
+    $("#cam-err").textContent = camError(e);
+  }
+});
+
+function camError(e){
+  if (location.protocol !== "https:" && location.hostname !== "localhost")
+    return "A câmera só funciona em endereço https. Abra o link pelo endereço seguro.";
+  if (e && e.name === "NotAllowedError")
+    return "Acesso negado. Libere a câmera nas permissões do navegador e toque de novo.";
+  if (e && e.name === "NotFoundError") return "Nenhuma câmera encontrada neste aparelho.";
+  return "Não foi possível abrir a câmera: " + (e && e.name ? e.name : e);
+}
+
+async function openCamera(){
+  if (S.stream) S.stream.getTracks().forEach(t => t.stop());
+  S.stream = await navigator.mediaDevices.getUserMedia({
+    video:{
+      facingMode:{ ideal:S.facing },
+      width:{ ideal:4032 }, height:{ ideal:3024 }
+    },
+    audio:false
+  });
+  el.video.srcObject = S.stream;
+  el.video.style.transform = S.facing === "user" ? "scaleX(-1)" : "none";
+  S.track = S.stream.getVideoTracks()[0];
+  S.imageCapture = ("ImageCapture" in window) ? new ImageCapture(S.track) : null;
+  await el.video.play().catch(()=>{});
+  S.ready = true;
+}
+
+$("#btn-flip").addEventListener("click", async () => {
+  S.facing = S.facing === "user" ? "environment" : "user";
+  try { await openCamera(); } catch(e){ }
+});
+
+async function askTilt(){
+  try{
+    if (typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function") {
+      await DeviceOrientationEvent.requestPermission();
+    }
+    window.addEventListener("deviceorientation", e => {
+      if (e.beta === null) return;
+      S.tilt = { pitch: Math.abs(90 - Math.abs(e.beta)), roll: Math.abs(e.gamma || 0) };
+    });
+  } catch(e){ S.tilt = null; }
+}
+
+const lumaCanvas = document.createElement("canvas");
+lumaCanvas.width = 48; lumaCanvas.height = 64;
+const lumaCtx = lumaCanvas.getContext("2d", { willReadFrequently:true });
+
+function readLight(){
+  if (!el.video.videoWidth) return;
+  lumaCtx.drawImage(el.video, 0, 0, 48, 64);
+  const d = lumaCtx.getImageData(0, 0, 48, 64).data;
+  let centro = 0, cN = 0, borda = 0, bN = 0;
+  for (let y = 0; y < 64; y++){
+    for (let x = 0; x < 48; x++){
+      const i = (y * 48 + x) * 4;
+      const L = 0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2];
+      const dentro = x > 13 && x < 35 && y > 12 && y < 46;
+      if (dentro){ centro += L; cN++; } else { borda += L; bN++; }
+    }
+  }
+  S.luma = centro / cN;
+  S.backlit = (borda / bN) / Math.max(S.luma, 1) > CONFIG.backlightRatio;
+}
+
+function monitor(){
+  let n = 0;
+  const loop = () => {
+    if (!$("#s-capture").classList.contains("on")) return;
+    if (n++ % 12 === 0) { readLight(); grade(); }
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+function grade(){
+  const problemas = [];
+  if (S.tilt){
+    if (S.tilt.pitch > CONFIG.maxTiltDeg && POSES[S.idx].id !== "vertice")
+      problemas.push("Deixe o celular reto, sem inclinar");
+    if (S.tilt.roll > CONFIG.maxTiltDeg)
+      problemas.push("Endireite o celular, está torto");
+  }
+  if (S.luma !== null){
+    if (S.luma < CONFIG.minLuma) problemas.push("Escuro demais — procure mais luz");
+    else if (S.backlit)          problemas.push("A luz está atrás de você — vire-se para ela");
+  }
+  const ok = problemas.length === 0;
+  el.status.classList.toggle("ok", ok);
+  el.statusTxt.textContent = ok ? "Enquadramento pronto" : problemas[0];
+  el.shutter.classList.toggle("armed", ok);
+}
+
+function silSvg(guia, stroke){
+  return `<g fill="none" stroke="${stroke}" stroke-width="1.6"
+           stroke-linecap="round" stroke-linejoin="round">${SIL[guia]}</g>`;
+}
+function buildStrip(){
+  el.strip.innerHTML = POSES.map((p,i) => `
+    <div class="frame" data-i="${i}">
+      <svg viewBox="0 0 100 178">${silSvg(p.guia, "#93A49C")}</svg>
+      <span class="idx">${i+1}</span>
+    </div>`).join("");
+  el.strip.querySelectorAll(".frame").forEach(f =>
+    f.addEventListener("click", () => loadPose(+f.dataset.i)));
+}
+function loadPose(i){
+  S.idx = i;
+  const p = POSES[i];
+  el.poseStep.textContent = `Foto ${i+1} de ${POSES.length}`;
+  el.poseName.textContent = p.nome;
+  el.poseHint.textContent = p.dica;
+  el.guide.innerHTML = `
+    <g opacity=".9">${silSvg(p.guia, "rgba(255,255,255,.85)")}</g>
+    <g opacity=".5">${silSvg(p.guia, "rgba(94,155,135,.9)")}</g>`;
+  el.strip.querySelectorAll(".frame").forEach((f,k) =>
+    f.classList.toggle("active", k === i));
+}
+
+async function shoot(){
+  el.shutter.disabled = true;
+  $("#flash").classList.remove("fire"); void $("#flash").offsetWidth;
+  $("#flash").classList.add("fire");
+  try{
+    const blob = await grabMaxRes();
+    const p = POSES[S.idx];
+    S.shots[p.id] = {
+      blob,
+      url: URL.createObjectURL(blob),
+      meta: {
+        sessao: CONFIG.sessionId, paciente: S.nome, pose: p.id, poseNome: p.nome,
+        capturadoEm: new Date().toISOString(), consentimentoEm: S.consent,
+        largura: S.lastW, altura: S.lastH, bytes: blob.size,
+        camera: S.facing, inclinacao: S.tilt ? {...S.tilt} : null,
+        luminancia: S.luma !== null ? Math.round(S.luma) : null, contraluz: S.backlit,
+        via: S.lastMethod, userAgent: navigator.userAgent
+      }
+    };
+    paintFrame(S.idx);
+    const prox = POSES.findIndex((q,k) => k > S.idx && !S.shots[q.id]);
+    setTimeout(() => (prox >= 0 ? loadPose(prox) : review()), 480);
+  } catch(e){
+    el.statusTxt.textContent = "Falha ao capturar. Tente de novo.";
+    el.status.classList.remove("ok");
+  } finally {
+    el.shutter.disabled = false;
+  }
+}
+
+async function grabMaxRes(){
+  if (S.imageCapture){
+    try{
+      const cap = await S.imageCapture.getPhotoCapabilities();
+      const w = cap.imageWidth  ? cap.imageWidth.max  : undefined;
+      const h = cap.imageHeight ? cap.imageHeight.max : undefined;
+      const blob = await S.imageCapture.takePhoto(
+        w ? { imageWidth:w, imageHeight:h } : {});
+      const dim = await blobSize(blob);
+      S.lastW = dim.w; S.lastH = dim.h; S.lastMethod = "ImageCapture.takePhoto";
+      return blob;
+    } catch(e){ }
+  }
+  const antes = S.track.getConstraints();
+  const cap = S.track.getCapabilities ? S.track.getCapabilities() : {};
+  try{
+    if (cap.width && cap.height){
+      await S.track.applyConstraints({
+        width:{ ideal:cap.width.max }, height:{ ideal:cap.height.max }
+      });
+      await settle(420);
+    }
+  } catch(e){}
+  const w = el.video.videoWidth, h = el.video.videoHeight;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  if (S.facing === "user"){ ctx.translate(w,0); ctx.scale(-1,1); }
+  ctx.drawImage(el.video, 0, 0, w, h);
+  try{ await S.track.applyConstraints(antes); } catch(e){}
+  S.lastW = w; S.lastH = h; S.lastMethod = "canvas + applyConstraints";
+  return await new Promise(r => c.toBlob(r, "image/jpeg", CONFIG.jpegQuality));
+}
+
+const settle = ms => new Promise(r => setTimeout(r, ms));
+function blobSize(blob){
+  return new Promise(res => {
+    const i = new Image();
+    i.onload = () => { res({ w:i.naturalWidth, h:i.naturalHeight }); URL.revokeObjectURL(i.src); };
+    i.onerror = () => res({ w:0, h:0 });
+    i.src = URL.createObjectURL(blob);
+  });
+}
+
+function paintFrame(i){
+  const f = el.strip.querySelector(`.frame[data-i="${i}"]`);
+  const shot = S.shots[POSES[i].id];
+  if (!f || !shot) return;
+  f.classList.add("done");
+  const old = f.querySelector("img"); if (old) old.remove();
+  const img = new Image(); img.src = shot.url; f.appendChild(img);
+}
+
+el.shutter.addEventListener("click", shoot);
+$("#btn-skip").addEventListener("click", () => {
+  const prox = POSES.findIndex((q,k) => k > S.idx && !S.shots[q.id]);
+  prox >= 0 ? loadPose(prox) : review();
+});
+
+function review(){
+  $("#grid").innerHTML = POSES.filter(p => S.shots[p.id]).map(p => {
+    const s = S.shots[p.id];
+    return `<div class="card">
+      <img src="${s.url}">
+      <div class="meta"><b>${p.nome}</b>
+        <span>${s.meta.largura}×${s.meta.altura} · ${(s.meta.bytes/1048576).toFixed(1)} MB</span></div>
+      <button class="redo" data-p="${p.id}">Refazer</button>
+    </div>`;
+  }).join("");
+  $("#grid").querySelectorAll(".redo").forEach(b =>
+    b.addEventListener("click", () => {
+      const i = POSES.findIndex(p => p.id === b.dataset.p);
+      delete S.shots[b.dataset.p];
+      const f = el.strip.querySelector(`.frame[data-i="${i}"]`);
+      if (f){ f.classList.remove("done"); const im = f.querySelector("img"); if (im) im.remove(); }
+      loadPose(i); show("s-capture"); monitor();
+    }));
+  show("s-review");
+}
+
+$("#btn-send").addEventListener("click", async () => {
+  const b = $("#btn-send"); b.disabled = true; b.textContent = "Enviando…";
+  if (!CONFIG.uploadUrl){
+    el.log.textContent = "Nenhum endereço de envio configurado (CONFIG.uploadUrl). Use “Salvar no celular”.";
+    b.disabled = false; b.textContent = "Enviar para a clínica"; return;
+  }
+  const fd = new FormData();
+  fd.append("sessao", CONFIG.sessionId);
+  fd.append("paciente", S.nome);
+  fd.append("consentimentoEm", S.consent);
+  const manifesto = [];
+  for (const p of POSES){
+    const s = S.shots[p.id]; if (!s) continue;
+    fd.append("fotos", s.blob, `${CONFIG.sessionId}_${p.id}.jpg`);
+    manifesto.push(s.meta);
+  }
+  fd.append("metadados", JSON.stringify(manifesto));
+  try{
+    const r = await fetch(CONFIG.uploadUrl, { method:"POST", body:fd });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    b.textContent = "Enviado";
+    el.log.textContent = "Recebido pela clínica. Pode fechar a página.";
+  } catch(e){
+    b.disabled = false; b.textContent = "Tentar enviar de novo";
+    el.log.textContent = "Falha no envio: " + e.message + ". Salve no celular e mande pelo WhatsApp.";
+  }
+});
+
+$("#btn-save").addEventListener("click", () => {
+  for (const p of POSES){
+    const s = S.shots[p.id]; if (!s) continue;
+    const a = document.createElement("a");
+    a.href = s.url;
+    a.download = `${S.nome.replace(/\s+/g,"-").toLowerCase()}_${p.id}_${s.meta.capturadoEm.slice(0,10)}.jpg`;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  el.log.textContent = "Fotos salvas nos downloads do aparelho.";
+});
+</script>
+</body>
+</html>
