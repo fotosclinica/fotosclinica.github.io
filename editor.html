@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Editor de Reels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#0A100E; --surface:#141E1A; --surface-2:#1D2A25;
+  --drape:#5E9B87; --drape-dim:#3A6155; --lock:#7FD4A8; --warn:#E0A458; --stop:#D9694E;
+  --ink:#E9EFEC; --ink-mid:#93A49C; --ink-low:#5C6B65; --hair:rgba(147,164,156,.18);
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--drape)}
+h1{font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:8px 0 8px}
+h2{font-size:18px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{font-family:var(--mono);font-size:12px;color:var(--drape)}
+p,.hint{font-size:14.5px;line-height:1.55;color:var(--ink-mid);margin:0 0 12px}
+section{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:16px;margin:14px 0}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+label.lbl{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-low);margin:10px 0 5px}
+.field{width:100%;padding:12px;border-radius:10px;background:var(--void);border:1px solid var(--hair);color:var(--ink);font:inherit;font-size:16px}
+.field:focus{outline:2px solid var(--drape-dim);outline-offset:1px}
+textarea.field{min-height:96px;resize:vertical;line-height:1.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;background:var(--drape);color:#08120F;font-weight:600;font-size:16px;text-align:center;margin-top:12px}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{background:var(--surface-2);color:var(--ink-low);pointer-events:none}
+.btn.ghost{background:var(--void);border:1px solid var(--hair);color:var(--ink);font-weight:500}
+.btn.sm{padding:10px;font-size:14px;margin-top:8px}
+input[type=file]{display:none}
+.chip{font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:99px;border:1px solid var(--hair);color:var(--ink-mid);white-space:nowrap}
+.ok{color:var(--lock)} .warn{color:var(--warn)} .err{color:var(--stop)}
+
+.list{display:grid;gap:10px;margin-top:10px}
+.item{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:start;background:var(--void);border:1px solid var(--hair);border-radius:12px;padding:8px}
+.item img,.item video{width:72px;height:96px;object-fit:cover;border-radius:8px;background:var(--surface-2)}
+.item .t{font-size:14px;font-weight:500;margin-bottom:4px;word-break:break-word}
+.item .m{font-family:var(--mono);font-size:11px;color:var(--ink-mid);line-height:1.5}
+.item .field{padding:8px;font-size:15px;margin-top:6px}
+.x{width:30px;height:30px;border-radius:99px;background:var(--surface-2);font-size:16px;line-height:30px;text-align:center}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.thumb{position:relative}
+.thumb img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;background:var(--surface-2)}
+.thumb .id{position:absolute;left:4px;top:4px;font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(10,16,14,.85)}
+.thumb .d{position:absolute;left:4px;bottom:4px;font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(10,16,14,.85)}
+.thumb .x{position:absolute;right:4px;top:4px;width:24px;height:24px;line-height:24px;font-size:14px;background:rgba(10,16,14,.85)}
+
+.analysis{font-size:14px;line-height:1.55;color:var(--ink-mid)}
+.analysis b{color:var(--ink);font-weight:600}
+.analysis ul{margin:6px 0 0;padding-left:18px}
+
+.seg{background:var(--void);border:1px solid var(--hair);border-radius:12px;padding:12px;margin-top:10px}
+.seg-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.seg-h .n{font-family:var(--mono);font-size:12px;color:var(--drape)}
+.seg-h .sp{flex:1}
+.seg-h button{font-family:var(--mono);font-size:13px;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+.seg .field{padding:9px;font-size:15px}
+.seg textarea.field{min-height:56px}
+.seg-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.src{border-left:2px solid var(--drape-dim);padding-left:10px;margin-top:10px}
+.src .st{font-family:var(--mono);font-size:11px;margin-top:4px;min-height:1em}
+.total{font-family:var(--mono);font-size:12px;color:var(--ink-mid);margin-top:10px}
+
+#log{font-family:var(--mono);font-size:12px;color:var(--ink-mid);margin-top:10px;white-space:pre-line;min-height:1em}
+.stage{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+#cv{width:216px;height:384px;border-radius:12px;background:#000;border:1px solid var(--hair)}
+#out{width:216px;height:384px;border-radius:12px;background:#000;display:none}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--drape);transition:width .2s}
+.note{font-size:12.5px;color:var(--ink-low);line-height:1.5;margin-top:10px}
+@media (max-width:480px){ .seg-g{grid-template-columns:1fr 1fr} #cv,#out{width:100%;height:auto;aspect-ratio:9/16} }
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow">Editor com IA</span>
+  <h1>Monte um Reels a partir do seu material</h1>
+  <p>Envie vídeos de referência que performaram bem, suas fotos e vídeos do celular e as instruções. A IA estuda o padrão das referências e monta o roteiro: cortes, tela dividida, b-roll e clipes gerados. Você revisa e o vídeo é renderizado aqui no aparelho.</p>
+
+  <!-- ============ CHAVES ============ -->
+  <section>
+    <details id="keys-box">
+      <summary><h2><span class="n">00</span>Chaves de API <span class="chip" id="keys-st">—</span></h2></summary>
+      <p class="hint" style="margin-top:8px">Ficam salvas só neste navegador. Não use este app num aparelho compartilhado.</p>
+      <label class="lbl" for="k-anthropic">Claude (obrigatória) — console.anthropic.com</label>
+      <input class="field" id="k-anthropic" type="password" autocomplete="off" placeholder="sk-ant-…">
+      <label class="lbl" for="k-pexels">Pexels (b-roll grátis) — pexels.com/api</label>
+      <input class="field" id="k-pexels" type="password" autocomplete="off">
+      <label class="lbl" for="k-gemini">Google Gemini / Veo (clipes IA, pago) — aistudio.google.com</label>
+      <input class="field" id="k-gemini" type="password" autocomplete="off">
+      <label class="lbl" for="k-veo">Modelo de vídeo Veo</label>
+      <input class="field" id="k-veo" autocomplete="off">
+      <button class="btn sm" id="k-save">Salvar chaves</button>
+    </details>
+  </section>
+
+  <!-- ============ 1. REFERÊNCIAS ============ -->
+  <section>
+    <h2><span class="n">01</span>Vídeos dos concorrentes</h2>
+    <p class="hint">Envie os Reels que mais performaram (gravação de tela ou download) e informe as visualizações. O app mede duração e ritmo de cortes; a IA lê os quadros.</p>
+    <button class="btn ghost sm" id="b-ref">+ Adicionar vídeos de referência</button>
+    <input type="file" id="f-ref" accept="video/*" multiple>
+    <div class="list" id="refs"></div>
+  </section>
+
+  <!-- ============ 2. MATERIAL ============ -->
+  <section>
+    <h2><span class="n">02</span>Seu material</h2>
+    <p class="hint">Fotos e vídeos feitos com o seu celular. Escolha pela galeria (aba Álbuns) ou grave agora.</p>
+    <div class="row">
+      <button class="btn ghost sm" id="b-med">+ Galeria</button>
+      <button class="btn ghost sm" id="b-cam">+ Gravar / fotografar</button>
+    </div>
+    <input type="file" id="f-med" accept="image/*,video/*" multiple>
+    <input type="file" id="f-cam" accept="image/*,video/*" capture="environment">
+    <div class="thumbs" id="media"></div>
+  </section>
+
+  <!-- ============ 3. INSTRUÇÕES ============ -->
+  <section>
+    <h2><span class="n">03</span>Instruções</h2>
+    <label class="lbl" for="instr">O que o vídeo deve mostrar e dizer</label>
+    <textarea class="field" id="instr" placeholder="Ex.: Reels de 30s mostrando a marcação da área do vértice antes do implante. Gancho forte nos 2 primeiros segundos, tela dividida comparando a vista de cima e de trás, b-roll de consultório, terminar chamando para avaliação."></textarea>
+    <div class="row">
+      <div><label class="lbl" for="dur">Duração alvo (s)</label><input class="field" id="dur" type="number" min="6" max="90" value="30"></div>
+      <div><label class="lbl" for="inserts">Inserts permitidos</label>
+        <select class="field" id="inserts">
+          <option value="todos">Banco + clipes IA</option>
+          <option value="banco">Só banco grátis</option>
+          <option value="nenhum">Só meu material</option>
+        </select></div>
+    </div>
+    <button class="btn" id="b-plan">Analisar e montar roteiro</button>
+    <div id="plan-st" class="hint" style="margin:8px 0 0"></div>
+  </section>
+
+  <!-- ============ 4. PLANO ============ -->
+  <section id="plan-box" style="display:none">
+    <h2><span class="n">04</span>Roteiro</h2>
+    <div class="analysis" id="analysis"></div>
+    <div id="segs"></div>
+    <div class="total" id="total"></div>
+    <button class="btn ghost sm" id="b-addseg">+ Segmento</button>
+    <label class="lbl" for="f-music-b">Trilha sonora (opcional)</label>
+    <button class="btn ghost sm" id="f-music-b" style="margin-top:0">Escolher música</button>
+    <input type="file" id="f-music" accept="audio/*">
+    <button class="btn" id="b-assets">Buscar b-roll e gerar clipes IA</button>
+    <button class="btn" id="b-render">Renderizar vídeo</button>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="log"></div>
+    <div class="stage">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <video id="out" controls playsinline></video>
+    </div>
+    <div class="row" id="out-actions" style="display:none">
+      <button class="btn ghost sm" id="b-down">Baixar vídeo</button>
+      <button class="btn ghost sm" id="b-share">Compartilhar</button>
+    </div>
+    <div class="note">A legenda sugerida para o post aparece acima do roteiro. Clipes de IA servem só para ilustração (anatomia, ambiente, conceito); o app não gera imagens de resultados de pacientes.</div>
+  </section>
+</main>
+
+<script type="module">
+import Anthropic from "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.10.0/+esm";
+
+/* ================================================================
+   ESTADO
+   ================================================================ */
+const $ = s => document.querySelector(s);
+const S = { refs: [], media: [], plan: null, analysis: null, assets: {}, music: null, output: null };
+let refSeq = 0, medSeq = 0;
+const W = 1080, H = 1920, FPS = 30;
+const MODEL = "claude-opus-5-5";
+
+const store = {
+  get(k, d = ""){ try{ return localStorage.getItem("ed:" + k) ?? d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("ed:" + k, v); }catch(e){} }
+};
+const K = {};
+function loadKeys(){
+  K.anthropic = store.get("anthropic"); K.pexels = store.get("pexels");
+  K.gemini = store.get("gemini"); K.veo = store.get("veo", "veo-3.1-fast-generate-preview");
+  $("#k-anthropic").value = K.anthropic; $("#k-pexels").value = K.pexels;
+  $("#k-gemini").value = K.gemini; $("#k-veo").value = K.veo;
+  const st = [K.anthropic ? "Claude ✓" : "Claude ✗", K.pexels ? "Pexels ✓" : "", K.gemini ? "Veo ✓" : ""].filter(Boolean).join(" · ");
+  $("#keys-st").textContent = st;
+  if (!K.anthropic) $("#keys-box").open = true;
+}
+$("#k-save").onclick = () => {
+  for (const k of ["anthropic", "pexels", "gemini", "veo"]) store.set(k, $("#k-" + k).value.trim());
+  loadKeys(); $("#keys-box").open = false;
+};
+$("#instr").value = store.get("instr");
+$("#instr").oninput = e => store.set("instr", e.target.value);
+loadKeys();
+
+/* ================================================================
+   UTILITÁRIOS DE MÍDIA
+   ================================================================ */
+const once = (el, ev) => new Promise((ok, no) => {
+  const a = () => { cl(); ok(); }, b = () => { cl(); no(el.error || new Error(ev + " falhou")); };
+  const cl = () => { el.removeEventListener(ev, a); el.removeEventListener("error", b); };
+  el.addEventListener(ev, a); el.addEventListener("error", b);
+});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "") + " mi" : n >= 1e3 ? Math.round(n / 1e3) + " mil" : String(n);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function loadVideo(src){
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous";
+  v.src = src;
+  await once(v, "loadedmetadata");
+  return v;
+}
+async function seek(v, t){
+  if (Math.abs(v.currentTime - t) < 0.01 && v.readyState >= 2) return;
+  v.currentTime = Math.min(Math.max(0, t), Math.max(0, (v.duration || 0) - 0.05));
+  await once(v, "seeked");
+}
+async function loadImage(src){
+  const i = new Image(); i.src = src; await i.decode(); return i;
+}
+function snap(el, maxSide = 512, q = 0.72){
+  const w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight;
+  const k = Math.min(1, maxSide / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(el, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", q);
+}
+
+/* Mede cortes de cena: amostra 4 quadros/s em baixa resolução e conta saltos de luminância. */
+async function measureCuts(v, onTick){
+  const c = document.createElement("canvas"); c.width = 36; c.height = 64;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  const dur = Math.min(v.duration, 120), step = 0.25;
+  let prev = null, cuts = 0;
+  for (let t = 0; t < dur; t += step){
+    await seek(v, t);
+    x.drawImage(v, 0, 0, 36, 64);
+    const d = x.getImageData(0, 0, 36, 64).data;
+    const g = new Uint8Array(36 * 64);
+    for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+    if (prev){
+      let s = 0; for (let i = 0; i < g.length; i++) s += Math.abs(g[i] - prev[i]);
+      if (s / g.length > 28) cuts++;
+    }
+    prev = g;
+    onTick && onTick(t / dur);
+  }
+  return cuts;
+}
+
+/* ================================================================
+   1. REFERÊNCIAS
+   ================================================================ */
+$("#b-ref").onclick = () => $("#f-ref").click();
+$("#f-ref").onchange = async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  for (const f of files){
+    const r = { id: "R" + (++refSeq), file: f, url: URL.createObjectURL(f), views: "", notas: "", dur: 0, cuts: null, frames: [], status: "lendo…" };
+    S.refs.push(r); renderRefs();
+    try{
+      const v = await loadVideo(r.url);
+      r.dur = v.duration;
+      const n = 6;
+      for (let i = 0; i < n; i++){ await seek(v, (v.duration * (i + 0.5)) / n); r.frames.push(snap(v)); }
+      r.thumb = r.frames[0];
+      renderRefs();
+      r.cuts = await measureCuts(v, p => { r.status = `medindo cortes ${Math.round(p * 100)}%`; renderRefStatus(r); });
+      r.status = "";
+    } catch(err){ r.status = "não consegui ler este vídeo"; console.error(err); }
+    renderRefs();
+  }
+};
+function refMeta(r){
+  if (!r.dur) return r.status;
+  const cut = r.cuts == null ? "" : ` · ${r.cuts} cortes · ${(r.dur / (r.cuts + 1)).toFixed(1)}s/plano`;
+  return `${r.id} · ${r.dur.toFixed(0)}s${cut}` + (r.status ? ` · ${r.status}` : "");
+}
+function renderRefStatus(r){ const el = document.querySelector(`[data-rm="${r.id}"]`); if (el) el.textContent = refMeta(r); }
+function renderRefs(){
+  $("#refs").innerHTML = S.refs.map(r => `
+    <div class="item">
+      ${r.thumb ? `<img src="${r.thumb}" alt="">` : `<video src="${r.url}" muted playsinline></video>`}
+      <div>
+        <div class="t">${esc(r.file.name)}</div>
+        <div class="m" data-rm="${r.id}">${esc(refMeta(r))}</div>
+        <input class="field" inputmode="numeric" placeholder="Visualizações (ex.: 1200000)" data-ref="${r.id}" data-k="views" value="${esc(r.views)}">
+        <input class="field" placeholder="Notas (perfil, por que funcionou…)" data-ref="${r.id}" data-k="notas" value="${esc(r.notas)}">
+      </div>
+      <button class="x" data-delref="${r.id}" aria-label="Remover">×</button>
+    </div>`).join("");
+  document.querySelectorAll("[data-ref]").forEach(i => i.oninput = () => { S.refs.find(r => r.id === i.dataset.ref)[i.dataset.k] = i.value; });
+  document.querySelectorAll("[data-delref]").forEach(b => b.onclick = () => { S.refs = S.refs.filter(r => r.id !== b.dataset.delref); renderRefs(); });
+}
+
+/* ================================================================
+   2. MATERIAL PRÓPRIO
+   ================================================================ */
+$("#b-med").onclick = () => $("#f-med").click();
+$("#b-cam").onclick = () => $("#f-cam").click();
+for (const id of ["#f-med", "#f-cam"]) $(id).onchange = e => { addMedia([...e.target.files]); e.target.value = ""; };
+
+async function addMedia(files){
+  for (const f of files){
+    const isVid = f.type.startsWith("video/");
+    if (!isVid && !f.type.startsWith("image/")) continue;
+    const m = { id: "M" + (++medSeq), kind: isVid ? "video" : "foto", file: f, url: URL.createObjectURL(f), frames: [], dur: 0 };
+    try{
+      if (isVid){
+        const v = await loadVideo(m.url); m.dur = v.duration; m.w = v.videoWidth; m.h = v.videoHeight;
+        const n = m.dur > 8 ? 3 : 2;
+        for (let i = 0; i < n; i++){ await seek(v, (m.dur * (i + 0.5)) / n); m.frames.push(snap(v)); }
+      } else {
+        const im = await loadImage(m.url); m.w = im.naturalWidth; m.h = im.naturalHeight; m.frames.push(snap(im));
+      }
+      S.media.push(m);
+    } catch(err){ console.error(err); alert("Não consegui abrir " + f.name); }
+    renderMedia();
+  }
+}
+function renderMedia(){
+  $("#media").innerHTML = S.media.map(m => `
+    <div class="thumb">
+      <img src="${m.frames[0]}" alt="">
+      <span class="id">${m.id}</span>
+      ${m.kind === "video" ? `<span class="d">▶ ${m.dur.toFixed(0)}s</span>` : ""}
+      <button class="x" data-delmed="${m.id}" aria-label="Remover">×</button>
+    </div>`).join("");
+  document.querySelectorAll("[data-delmed]").forEach(b => b.onclick = () => { S.media = S.media.filter(m => m.id !== b.dataset.delmed); renderMedia(); });
+}
+
+/* ================================================================
+   3. CLAUDE — ANÁLISE + ROTEIRO
+   ================================================================ */
+const FONTE = {
+  type: "object", additionalProperties: false,
+  required: ["tipo", "midia_id", "inicio_s", "busca_broll", "prompt_ia"],
+  properties: {
+    tipo: { type: "string", enum: ["midia", "broll", "ia"] },
+    midia_id: { type: "string", description: "ID do material do usuário (M1, M2…) quando tipo=midia; vazio nos outros" },
+    inicio_s: { type: "number", description: "Segundo de início dentro do vídeo do usuário; 0 para fotos" },
+    busca_broll: { type: "string", description: "Busca em inglês para o banco Pexels quando tipo=broll; vazio nos outros" },
+    prompt_ia: { type: "string", description: "Prompt em inglês para o gerador de vídeo quando tipo=ia; vazio nos outros" }
+  }
+};
+const SCHEMA = {
+  type: "object", additionalProperties: false, required: ["analise", "plano"],
+  properties: {
+    analise: {
+      type: "object", additionalProperties: false,
+      required: ["gancho", "ritmo", "estrutura", "estilo_texto", "cta", "aplicar"],
+      properties: {
+        gancho: { type: "string" }, ritmo: { type: "string" }, estrutura: { type: "string" },
+        estilo_texto: { type: "string" }, cta: { type: "string" },
+        aplicar: { type: "array", items: { type: "string" } }
+      }
+    },
+    plano: {
+      type: "object", additionalProperties: false, required: ["titulo", "legenda_post", "segmentos"],
+      properties: {
+        titulo: { type: "string" },
+        legenda_post: { type: "string" },
+        segmentos: { type: "array", items: {
+          type: "object", additionalProperties: false,
+          required: ["layout", "duracao_s", "texto_tela", "movimento", "audio_original", "fontes"],
+          properties: {
+            layout: { type: "string", enum: ["cheia", "dividida_cima_baixo", "dividida_lado_a_lado"] },
+            duracao_s: { type: "number" },
+            texto_tela: { type: "string" },
+            movimento: { type: "string", enum: ["zoom_in", "zoom_out", "pan_esquerda", "pan_direita", "nenhum"] },
+            audio_original: { type: "boolean" },
+            fontes: { type: "array", items: FONTE }
+          }
+        } }
+      }
+    }
+  }
+};
+
+const SYSTEM = `Você é editor de vídeos curtos verticais (Reels/TikTok, 9:16) para um médico especialista em implante capilar no Brasil.
+
+Tarefa: (1) estudar os vídeos de referência dos concorrentes, ponderando pelo número de visualizações, e extrair o padrão que funciona: gancho dos primeiros 2 segundos, ritmo de cortes (use a medição de segundos por plano que eu forneço), estrutura narrativa, estilo de texto na tela e chamada final; (2) montar um roteiro de edição que aplique esse padrão ao material do usuário, seguindo as instruções dele.
+
+Regras do roteiro:
+- Cada segmento tem layout "cheia" (1 fonte) ou dividida (exatamente 2 fontes). Use tela dividida para comparar ângulos ou antes/durante, e quando o padrão das referências pedir.
+- Prefira o material do usuário (tipo "midia", citando o ID M1, M2…). Use cada vídeo do usuário a partir de um "inicio_s" que caiba na duração dele.
+- B-roll (tipo "broll") e clipes de IA (tipo "ia") são inserts curtos de apoio. Respeite o que o usuário permitiu.
+- Clipes de IA apenas para ilustração: anatomia do folículo, ambiente de clínica genérico, conceitos, texturas. NUNCA peça à IA cenas de resultado de tratamento, antes/depois, rostos ou cabeças de pacientes: isso seria publicidade médica enganosa. Resultados só com fotos reais do usuário, sem alteração.
+- Texto na tela: curto (até ~8 palavras), português do Brasil, sem prometer resultado garantido (normas do CFM). Pode ficar vazio.
+- "movimento" dá vida a fotos (zoom/pan); em vídeo use "nenhum" ou zoom leve.
+- "audio_original" = true só quando a fala do vídeo do usuário importa.
+- A soma das durações deve ficar próxima da duração alvo. Prompts de IA e buscas de b-roll em inglês, descritivos, formato vertical.
+- "legenda_post": legenda pronta para o Instagram, com hashtags relevantes.
+- Se não houver referências, use boas práticas atuais de Reels e diga isso na análise.`;
+
+function buildContent(){
+  const c = [];
+  const instr = $("#instr").value.trim() || "(sem instruções adicionais)";
+  const mode = { todos: "b-roll do banco gratuito e clipes de IA permitidos", banco: "só b-roll do banco gratuito; NÃO use tipo ia", nenhum: "só material do usuário; NÃO use broll nem ia" }[$("#inserts").value];
+  c.push({ type: "text", text: `Duração alvo: ${$("#dur").value}s. Inserts: ${mode}.\nInstruções do usuário:\n${instr}` });
+
+  if (S.refs.length){
+    c.push({ type: "text", text: "\n=== VÍDEOS DE REFERÊNCIA DOS CONCORRENTES ===" });
+    for (const r of S.refs){
+      if (!r.frames.length) continue;
+      const spp = r.cuts == null ? "?" : (r.dur / (r.cuts + 1)).toFixed(1);
+      c.push({ type: "text", text: `${r.id}: ${r.views ? fmtN(+r.views.replace(/\D/g, "")) + " visualizações" : "visualizações não informadas"}; ${r.dur.toFixed(0)}s; ${r.cuts ?? "?"} cortes (~${spp}s por plano). Notas: ${r.notas || "-"}. Quadros em ordem:` });
+      for (const f of r.frames) c.push(img(f));
+    }
+  }
+  c.push({ type: "text", text: "\n=== MATERIAL DO USUÁRIO ===" });
+  for (const m of S.media){
+    c.push({ type: "text", text: m.kind === "video" ? `${m.id}: vídeo de ${m.dur.toFixed(1)}s (${m.w}x${m.h}). Quadros ao longo do vídeo:` : `${m.id}: foto (${m.w}x${m.h}).` });
+    for (const f of m.frames) c.push(img(f));
+  }
+  return c;
+}
+const img = dataUrl => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: dataUrl.split(",")[1] } });
+
+$("#b-plan").onclick = async () => {
+  if (!K.anthropic){ $("#keys-box").open = true; $("#plan-st").innerHTML = `<span class="err">Informe a chave da Claude.</span>`; return; }
+  if (!S.media.length){ $("#plan-st").innerHTML = `<span class="err">Adicione pelo menos uma foto ou vídeo seu.</span>`; return; }
+  if (S.refs.some(r => r.status && r.status.startsWith("medindo"))){ $("#plan-st").textContent = "Aguarde terminar a medição das referências."; return; }
+  const b = $("#b-plan"); b.disabled = true;
+  const t0 = Date.now();
+  const tick = setInterval(() => $("#plan-st").textContent = `Claude analisando referências e montando o roteiro… ${Math.round((Date.now() - t0) / 1000)}s`, 500);
+  try{
+    const client = new Anthropic({ apiKey: K.anthropic, dangerouslyAllowBrowser: true });
+    const stream = client.beta.messages.stream({
+      model: MODEL,
+      max_tokens: 32000,
+      thinking: { type: "adaptive" },
+      output_config: { effort: "high", format: { type: "json_schema", schema: SCHEMA } },
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      system: SYSTEM,
+      messages: [{ role: "user", content: buildContent() }]
+    });
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === "refusal") throw new Error("a IA recusou o pedido" + (msg.stop_details?.explanation ? ": " + msg.stop_details.explanation : ""));
+    if (msg.stop_reason === "max_tokens") throw new Error("resposta cortada; reduza o material e tente de novo");
+    const txt = msg.content.filter(x => x.type === "text").map(x => x.text).join("");
+    const out = JSON.parse(txt);
+    S.analysis = out.analise; S.plan = sanitize(out.plano); S.assets = {};
+    $("#plan-st").innerHTML = `<span class="ok">Roteiro pronto em ${Math.round((Date.now() - t0) / 1000)}s.</span>`;
+    renderPlan();
+    $("#plan-box").style.display = "block";
+    $("#plan-box").scrollIntoView({ behavior: "smooth" });
+  } catch(err){
+    console.error(err);
+    const m = err?.status === 401 ? "chave da Claude inválida" : err?.status === 429 ? "limite de uso atingido, tente em instantes" : err.message;
+    $("#plan-st").innerHTML = `<span class="err">Falhou: ${esc(m)}</span>`;
+  } finally { clearInterval(tick); b.disabled = false; }
+};
+
+function sanitize(plan){
+  for (const s of plan.segmentos){
+    s.duracao_s = Math.max(0.5, +s.duracao_s || 2);
+    const need = s.layout === "cheia" ? 1 : 2;
+    while (s.fontes.length < need) s.fontes.push(blankSrc());
+    s.fontes = s.fontes.slice(0, need);
+  }
+  return plan;
+}
+const blankSrc = () => ({ tipo: "midia", midia_id: S.media[0]?.id || "", inicio_s: 0, busca_broll: "", prompt_ia: "" });
+
+/* ================================================================
+   4. ROTEIRO EDITÁVEL
+   ================================================================ */
+const LAYOUTS = { cheia: "Tela cheia", dividida_cima_baixo: "Dividida ↕", dividida_lado_a_lado: "Dividida ↔" };
+const MOVS = { nenhum: "Parado", zoom_in: "Zoom in", zoom_out: "Zoom out", pan_esquerda: "Pan ←", pan_direita: "Pan →" };
+const opts = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("");
+const assetKey = f => f.tipo === "broll" ? "broll:" + f.busca_broll.trim().toLowerCase() : f.tipo === "ia" ? "ia:" + f.prompt_ia.trim() : "";
+
+function renderPlan(){
+  const a = S.analysis, p = S.plan;
+  $("#analysis").innerHTML = `
+    <p style="margin:0 0 6px"><b>${esc(p.titulo)}</b></p>
+    <details><summary class="chip" style="display:inline-block">Padrão dos concorrentes e legenda</summary>
+      <div style="margin-top:8px">
+        <b>Gancho:</b> ${esc(a.gancho)}<br><b>Ritmo:</b> ${esc(a.ritmo)}<br><b>Estrutura:</b> ${esc(a.estrutura)}<br>
+        <b>Texto:</b> ${esc(a.estilo_texto)}<br><b>CTA:</b> ${esc(a.cta)}
+        <ul>${a.aplicar.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        <b>Legenda do post:</b><br><span style="white-space:pre-line">${esc(p.legenda_post)}</span>
+      </div>
+    </details>`;
+  const medOpts = v => S.media.map(m => `<option value="${m.id}"${m.id === v ? " selected" : ""}>${m.id} · ${m.kind}${m.kind === "video" ? " " + m.dur.toFixed(0) + "s" : ""}</option>`).join("");
+  $("#segs").innerHTML = p.segmentos.map((s, i) => `
+    <div class="seg">
+      <div class="seg-h"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="sp"></span>
+        <button data-mv="${i}:-1" aria-label="Subir">↑</button><button data-mv="${i}:1" aria-label="Descer">↓</button><button data-del="${i}" aria-label="Remover">×</button></div>
+      <div class="seg-g">
+        <select class="field" data-p="${i}.layout">${opts(LAYOUTS, s.layout)}</select>
+        <input class="field" type="number" step="0.1" min="0.5" data-p="${i}.duracao_s" value="${s.duracao_s}" aria-label="Duração (s)">
+        <select class="field" data-p="${i}.movimento">${opts(MOVS, s.movimento)}</select>
+      </div>
+      <textarea class="field" style="margin-top:8px" data-p="${i}.texto_tela" placeholder="Texto na tela">${esc(s.texto_tela)}</textarea>
+      <label class="hint" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" data-p="${i}.audio_original"${s.audio_original ? " checked" : ""}> Manter áudio original</label>
+      ${s.fontes.map((f, j) => `
+        <div class="src">
+          <div class="seg-g">
+            <select class="field" data-p="${i}.fontes.${j}.tipo">${opts({ midia: "Meu material", broll: "B-roll banco", ia: "Clipe IA" }, f.tipo)}</select>
+            ${f.tipo === "midia" ? `<select class="field" data-p="${i}.fontes.${j}.midia_id">${medOpts(f.midia_id)}</select>
+              <input class="field" type="number" step="0.1" min="0" data-p="${i}.fontes.${j}.inicio_s" value="${f.inicio_s}" aria-label="Início (s)">` : ""}
+          </div>
+          ${f.tipo === "broll" ? `<input class="field" style="margin-top:8px" data-p="${i}.fontes.${j}.busca_broll" value="${esc(f.busca_broll)}" placeholder="Busca (inglês)">` : ""}
+          ${f.tipo === "ia" ? `<textarea class="field" style="margin-top:8px" data-p="${i}.fontes.${j}.prompt_ia" placeholder="Prompt do clipe (inglês)">${esc(f.prompt_ia)}</textarea>` : ""}
+          <div class="st">${srcStatus(f)}</div>
+        </div>`).join("")}
+    </div>`).join("");
+  updateTotal();
+
+  document.querySelectorAll("[data-p]").forEach(el => el.onchange = () => {
+    const path = el.dataset.p.split("."); let o = p.segmentos;
+    for (let k = 0; k < path.length - 1; k++) o = o[path[k]];
+    const key = path.at(-1);
+    o[key] = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value;
+    if (key === "layout" || key === "tipo") { sanitize(p); renderPlan(); } else updateTotal();
+  });
+  document.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const [i, d] = b.dataset.mv.split(":").map(Number), j = i + d;
+    if (j < 0 || j >= p.segmentos.length) return;
+    [p.segmentos[i], p.segmentos[j]] = [p.segmentos[j], p.segmentos[i]]; renderPlan();
+  });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { p.segmentos.splice(+b.dataset.del, 1); renderPlan(); });
+}
+function srcStatus(f){
+  if (f.tipo === "midia") return S.media.some(m => m.id === f.midia_id) ? "" : `<span class="err">material não encontrado</span>`;
+  const a = S.assets[assetKey(f)];
+  if (!a) return `<span class="warn">ainda não buscado</span>`;
+  return a.err ? `<span class="err">${esc(a.err)}</span>` : a.busy ? `<span class="warn">${esc(a.busy)}</span>` : `<span class="ok">pronto${a.credit ? " · " + esc(a.credit) : ""}</span>`;
+}
+function updateTotal(){
+  const t = S.plan.segmentos.reduce((s, x) => s + (+x.duracao_s || 0), 0);
+  $("#total").textContent = `${S.plan.segmentos.length} segmentos · ${t.toFixed(1)}s`;
+}
+$("#b-addseg").onclick = () => {
+  S.plan.segmentos.push({ layout: "cheia", duracao_s: 2, texto_tela: "", movimento: "zoom_in", audio_original: false, fontes: [blankSrc()] });
+  renderPlan();
+};
+$("#f-music-b").onclick = () => $("#f-music").click();
+$("#f-music").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  S.music = { file: f, url: URL.createObjectURL(f) };
+  $("#f-music-b").textContent = "♪ " + f.name;
+};
+
+/* ================================================================
+   5. INSERTS — PEXELS (grátis) E VEO (IA, pago)
+   ================================================================ */
+async function fetchBroll(query){
+  if (!K.pexels) throw new Error("sem chave do Pexels");
+  const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&orientation=portrait&per_page=6`, { headers: { Authorization: K.pexels } });
+  if (!r.ok) throw new Error("Pexels HTTP " + r.status);
+  const j = await r.json();
+  const vid = j.videos?.find(v => v.duration >= 3) || j.videos?.[0];
+  if (!vid) throw new Error("nada encontrado");
+  const files = vid.video_files.filter(f => f.file_type === "video/mp4" && f.height >= f.width).sort((a, b) => Math.abs(a.width - 1080) - Math.abs(b.width - 1080));
+  const pick = files[0] || vid.video_files[0];
+  const blob = await (await fetch(pick.link)).blob();
+  return { url: URL.createObjectURL(blob), credit: "Pexels · " + (vid.user?.name || "") };
+}
+
+async function generateVeo(prompt, onBusy){
+  if (!K.gemini) throw new Error("sem chave do Gemini/Veo");
+  const base = "https://generativelanguage.googleapis.com/v1beta";
+  const hdr = { "x-goog-api-key": K.gemini, "Content-Type": "application/json" };
+  const r = await fetch(`${base}/models/${K.veo}:predictLongRunning`, {
+    method: "POST", headers: hdr,
+    body: JSON.stringify({ instances: [{ prompt }], parameters: { aspectRatio: "9:16" } })
+  });
+  let op = await r.json();
+  if (!r.ok) throw new Error(op.error?.message || "Veo HTTP " + r.status);
+  const t0 = Date.now();
+  while (!op.done){
+    if (Date.now() - t0 > 6 * 60e3) throw new Error("Veo demorou demais");
+    onBusy(`gerando… ${Math.round((Date.now() - t0) / 1000)}s`);
+    await sleep(8000);
+    op = await (await fetch(`${base}/${op.name}`, { headers: hdr })).json();
+  }
+  if (op.error) throw new Error(op.error.message);
+  const uri = op.response?.generateVideoResponse?.generatedSamples?.[0]?.video?.uri;
+  if (!uri) throw new Error("Veo não devolveu vídeo (pode ter sido bloqueado pelo filtro)");
+  const v = await fetch(uri, { headers: { "x-goog-api-key": K.gemini } });
+  if (!v.ok) throw new Error("download do clipe falhou");
+  return { url: URL.createObjectURL(await v.blob()), credit: "gerado por IA" };
+}
+
+$("#b-assets").onclick = async () => {
+  const srcs = S.plan.segmentos.flatMap(s => s.fontes).filter(f => f.tipo !== "midia");
+  const todo = [...new Map(srcs.map(f => [assetKey(f), f])).values()].filter(f => !S.assets[assetKey(f)] || S.assets[assetKey(f)].err);
+  if (!todo.length){ log("Nada a buscar."); return; }
+  const nIA = todo.filter(f => f.tipo === "ia").length;
+  if (nIA && !confirm(`Vou gerar ${nIA} clipe(s) com IA no Google Veo. Isso é cobrado na sua conta Google. Continuar?`)) return;
+  const b = $("#b-assets"); b.disabled = true;
+  await Promise.all(todo.map(async f => {
+    const k = assetKey(f);
+    S.assets[k] = { busy: "buscando…" }; renderPlan();
+    try{
+      const a = f.tipo === "broll" ? await fetchBroll(f.busca_broll) : await generateVeo(f.prompt_ia, t => { S.assets[k].busy = t; renderPlan(); });
+      S.assets[k] = a;
+    } catch(err){ console.error(err); S.assets[k] = { err: err.message }; }
+    renderPlan();
+  }));
+  b.disabled = false;
+  const fails = Object.values(S.assets).filter(a => a.err).length;
+  log(fails ? `${fails} insert(s) falharam; serão trocados por tela com o texto, ou troque a fonte no roteiro.` : "Inserts prontos.");
+};
+
+/* ================================================================
+   6. RENDERIZAÇÃO (canvas + MediaRecorder, em tempo real)
+   ================================================================ */
+const log = t => $("#log").textContent = t;
+const cv = $("#cv"), ctx = cv.getContext("2d");
+
+function pickMime(){
+  // H.264 primeiro: é o que o Instagram aceita sem reconverter.
+  const c = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,opus", "video/mp4;codecs=avc1",
+             "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+}
+
+/* Carrega cada fonte como elemento desenhável; vídeos ganham rota de áudio. */
+async function prepareSources(ac, dest){
+  const cache = new Map();
+  const get = async f => {
+    let url, kind;
+    if (f.tipo === "midia"){
+      const m = S.media.find(x => x.id === f.midia_id); if (!m) return null;
+      url = m.url; kind = m.kind === "video" ? "video" : "img";
+    } else {
+      const a = S.assets[assetKey(f)]; if (!a || !a.url) return null;
+      url = a.url; kind = "video";
+    }
+    const key = url;
+    if (cache.has(key)) return cache.get(key);
+    let el, gain = null;
+    if (kind === "img") el = await loadImage(url);
+    else {
+      el = await loadVideo(url); el.muted = false; el.loop = f.tipo !== "midia";
+      const node = ac.createMediaElementSource(el);
+      gain = ac.createGain(); gain.gain.value = 0;
+      node.connect(gain).connect(dest);
+    }
+    const o = { kind, el, gain, own: f.tipo === "midia" };
+    cache.set(key, o); return o;
+  };
+  const segs = [];
+  for (const s of S.plan.segmentos) segs.push(await Promise.all(s.fontes.map(get)));
+  return segs;
+}
+
+function drawCover(o, x, y, w, h, p, mov){
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = "#0A100E"; ctx.fillRect(x, y, w, h);
+  if (o){
+    const sw = o.el.videoWidth || o.el.naturalWidth, sh = o.el.videoHeight || o.el.naturalHeight;
+    let z = 1, dx = 0;
+    if (mov === "zoom_in") z = 1 + 0.12 * p;
+    if (mov === "zoom_out") z = 1.12 - 0.12 * p;
+    if (mov === "pan_esquerda" || mov === "pan_direita"){ z = 1.15; dx = (mov === "pan_esquerda" ? 1 : -1) * (p - 0.5) * 0.12 * w; }
+    const k = Math.max(w / sw, h / sh) * z;
+    const dw = sw * k, dh = sh * k;
+    ctx.drawImage(o.el, x + (w - dw) / 2 + dx, y + (h - dh) / 2, dw, dh);
+  }
+  ctx.restore();
+}
+
+function wrap(text, maxW){
+  const words = text.split(/\s+/), lines = []; let cur = "";
+  for (const w of words){
+    const t = cur ? cur + " " + w : w;
+    if (ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function drawText(text, layout, isFirst, p){
+  if (!text) return;
+  const size = isFirst ? 92 : 76;
+  ctx.font = `700 ${size}px "IBM Plex Sans", system-ui, sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const lines = wrap(text.toUpperCase(), W - 160);
+  const lh = size * 1.15;
+  const cy = layout === "dividida_cima_baixo" ? H / 2 : isFirst ? H * 0.24 : H * 0.72;
+  const a = Math.min(1, p * 6);
+  const pop = 0.9 + 0.1 * Math.min(1, p * 8);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, cy); ctx.scale(pop, pop);
+  lines.forEach((l, i) => {
+    const y = (i - (lines.length - 1) / 2) * lh;
+    const tw = ctx.measureText(l).width;
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    ctx.beginPath(); ctx.roundRect(-tw / 2 - 26, y - lh / 2, tw + 52, lh, 18); ctx.fill();
+    ctx.lineWidth = 10; ctx.strokeStyle = "#000"; ctx.lineJoin = "round"; ctx.strokeText(l, 0, y);
+    ctx.fillStyle = isFirst ? "#FFE45C" : "#FFFFFF"; ctx.fillText(l, 0, y);
+  });
+  ctx.restore();
+}
+
+function drawSegment(seg, srcs, p, isFirst){
+  const g = 8;
+  if (seg.layout === "cheia") drawCover(srcs[0], 0, 0, W, H, p, seg.movimento);
+  else if (seg.layout === "dividida_cima_baixo"){
+    drawCover(srcs[0], 0, 0, W, H / 2 - g / 2, p, seg.movimento);
+    drawCover(srcs[1], 0, H / 2 + g / 2, W, H / 2 - g / 2, p, seg.movimento);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, H / 2 - g / 2, W, g);
+  } else {
+    drawCover(srcs[0], 0, 0, W / 2 - g / 2, H, p, seg.movimento);
+    drawCover(srcs[1], W / 2 + g / 2, 0, W / 2 - g / 2, H, p, seg.movimento);
+    ctx.fillStyle = "#fff"; ctx.fillRect(W / 2 - g / 2, 0, g, H);
+  }
+  drawText(seg.texto_tela, seg.layout, isFirst, p);
+}
+
+$("#b-render").onclick = async () => {
+  const mime = pickMime();
+  if (!mime || !cv.captureStream){ log("Este navegador não grava vídeo. Use o Chrome atualizado."); return; }
+  const missing = S.plan.segmentos.flatMap(s => s.fontes).filter(f => f.tipo !== "midia" && !S.assets[assetKey(f)]?.url).length;
+  if (missing && !confirm(`${missing} insert(s) ainda não foram buscados/gerados e vão aparecer como tela escura. Renderizar assim mesmo?`)) return;
+
+  const b = $("#b-render"); b.disabled = true; $("#b-assets").disabled = true;
+  $("#out").style.display = "none"; $("#out-actions").style.display = "none";
+  try{
+    await document.fonts.load('700 80px "IBM Plex Sans"');
+    log("Preparando mídia…");
+    const ac = new AudioContext(); await ac.resume();
+    const dest = ac.createMediaStreamDestination();
+    const segs = await prepareSources(ac, dest);
+    let music = null;
+    if (S.music){
+      music = new Audio(S.music.url); music.loop = true;
+      const g = ac.createGain(); g.gain.value = 0.3;
+      ac.createMediaElementSource(music).connect(g).connect(dest);
+    }
+
+    const stream = new MediaStream([...cv.captureStream(FPS).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+    const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const stopped = new Promise(r => rec.onstop = r);
+
+    const total = S.plan.segmentos.reduce((s, x) => s + x.duracao_s, 0);
+    let done = 0;
+    // primeiro quadro antes de começar a gravar
+    for (const [i, srcs] of segs.entries()) for (const [j, o] of srcs.entries())
+      if (o?.kind === "video" && o.own) await seek(o.el, S.plan.segmentos[i].fontes[j].inicio_s || 0);
+    drawSegment(S.plan.segmentos[0], segs[0], 0, true);
+    rec.start(250);
+    if (music){ music.currentTime = 0; music.play(); }
+
+    for (const [i, seg] of S.plan.segmentos.entries()){
+      const srcs = segs[i];
+      rec.pause(); music?.pause();
+      const vids = [];
+      for (const [j, o] of srcs.entries()){
+        if (o?.kind !== "video") continue;
+        await seek(o.el, o.own ? (seg.fontes[j].inicio_s || 0) : 0);
+        o.gain.gain.value = o.own && seg.audio_original ? 1 : 0;
+        vids.push(o);
+      }
+      await Promise.all(vids.map(o => o.el.play().catch(() => {})));
+      drawSegment(seg, srcs, 0, i === 0);
+      rec.resume(); music?.play();
+      const t0 = performance.now(), dur = seg.duracao_s * 1000;
+      await new Promise(res => {
+        const frame = () => {
+          const el = performance.now() - t0, p = Math.min(1, el / dur);
+          drawSegment(seg, srcs, p, i === 0);
+          $("#prog").style.width = ((done + el / 1000) / total * 100).toFixed(1) + "%";
+          if (el >= dur) return res();
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      });
+      vids.forEach(o => { o.el.pause(); o.gain.gain.value = 0; });
+      done += seg.duracao_s;
+      log(`Gravando… segmento ${i + 1} de ${segs.length}`);
+    }
+    music?.pause();
+    rec.stop(); await stopped; ac.close();
+
+    const blob = new Blob(chunks, { type: mime.split(";")[0] });
+    if (S.output) URL.revokeObjectURL(S.output.url);
+    S.output = { blob, url: URL.createObjectURL(blob), ext: mime.includes("mp4") ? "mp4" : "webm", h264: mime.includes("avc1") };
+    $("#out").src = S.output.url; $("#out").style.display = "block"; $("#out-actions").style.display = "grid";
+    $("#prog").style.width = "100%";
+    log(`Pronto: ${(blob.size / 1048576).toFixed(1)} MB, ${S.output.ext.toUpperCase()}.` + (S.output.h264 ? "" : "\nEste navegador não grava H.264; se o Instagram recusar o arquivo, renderize pelo Chrome do Android ou converta antes de postar."));
+  } catch(err){
+    console.error(err); log("Falha na renderização: " + err.message);
+  } finally { b.disabled = false; $("#b-assets").disabled = false; }
+};
+
+const outName = () => (S.plan?.titulo || "reels").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "-").toLowerCase().slice(0, 50) + "." + S.output.ext;
+$("#b-down").onclick = () => { const a = document.createElement("a"); a.href = S.output.url; a.download = outName(); a.click(); };
+$("#b-share").onclick = async () => {
+  const file = new File([S.output.blob], outName(), { type: S.output.blob.type });
+  if (navigator.canShare?.({ files: [file] })){
+    try{ await navigator.share({ files: [file], text: S.plan.legenda_post }); } catch(e){}
+  } else log("Compartilhamento indisponível aqui; use Baixar vídeo.");
+};
+
+// teste/automação
+window.__editor = { S, renderPlan, sanitize };
+</script>
+</body>
+</html>
